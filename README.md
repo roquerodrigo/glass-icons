@@ -34,8 +34,11 @@ The first run generates `public/icons/` and `public/catalog.json` from the icon 
 
 ```sh
 npm run lint
+npm run format
 npm run build
 ```
+
+`npm run lint` type-checks and runs [oxlint](https://oxc.rs) and [Prettier](https://prettier.io) with the shared [`@roquerodrigo/lint-config`](https://github.com/roquerodrigo/lint-config), and fixes nothing. `npm run format` applies the fixes.
 
 ## Architecture
 
