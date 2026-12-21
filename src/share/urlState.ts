@@ -12,7 +12,7 @@ export interface SharedState {
   style: GlassStyle;
 }
 
-const shapes: IconShape[] = new Set(['circle', 'rounded', 'square', 'squircle']);
+const shapes = new Set<string>(['circle', 'rounded', 'square', 'squircle'] satisfies IconShape[]);
 
 export function buildShareQuery(icon: SharedIcon, style: GlassStyle): string {
   const params = new URLSearchParams([
@@ -49,7 +49,7 @@ export function buildShareQuery(icon: SharedIcon, style: GlassStyle): string {
 
 export function readSharedState(search: string): SharedState {
   const params = new URLSearchParams(search);
-  const shapeParam = params.get('shape') as IconShape | null;
+  const shapeParam = params.get('shape');
 
   return {
     icon: parseIcon(params.get('icon')),
@@ -77,7 +77,7 @@ export function readSharedState(search: string): SharedState {
       opticalAlignment: params.get('optical') === '1',
       shadowBlur: parseFraction(params.get('blur'), 0, 32, defaultStyle.shadowBlur),
       shadowOpacity: parseFraction(params.get('shadow'), 0, 1, defaultStyle.shadowOpacity),
-      shape: shapeParam && shapes.has(shapeParam) ? shapeParam : defaultStyle.shape,
+      shape: shapeParam && isIconShape(shapeParam) ? shapeParam : defaultStyle.shape,
     },
   };
 }
@@ -85,6 +85,10 @@ export function readSharedState(search: string): SharedState {
 export function syncUrl(icon: SharedIcon, style: GlassStyle): void {
   const query = buildShareQuery(icon, style);
   window.history.replaceState(null, '', `${window.location.pathname}?${query}`);
+}
+
+function isIconShape(value: string): value is IconShape {
+  return shapes.has(value);
 }
 
 function parseColor(value: null | string, fallback: string): string {
@@ -106,12 +110,12 @@ function parseFraction(
 }
 
 function parseIcon(value: null | string): null | SharedIcon {
-  const match = value?.match(/^([\w-]+)\/([\w.-]+)$/);
+  const [, set, name] = value?.match(/^([\w-]+)\/([\w.-]+)$/) ?? [];
 
-  return match
+  return set && name
     ? {
-        name: match[2],
-        set: match[1],
+        name,
+        set,
       }
     : null;
 }

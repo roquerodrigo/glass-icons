@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { createElement } from 'react';
+import { type ComponentType, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const projectRoot = resolve(import.meta.dirname, '..');
@@ -189,7 +189,7 @@ function buildFromDirectory(
   const icons: CatalogIcon[] = [];
   for (const file of readdirSync(directory)
     .filter((entry) => entry.endsWith('.svg'))
-    .sort()) {
+    .toSorted()) {
     const name = file.replace(/\.svg$/, '');
     const markup = readFileSync(join(directory, file), 'utf8');
     const title = extractTitle(markup);
@@ -217,9 +217,12 @@ function buildFromDirectory(
 }
 
 function buildFromIconify(setId: string, collectionPath: string): CatalogIcon[] {
-  const collection = JSON.parse(readFileSync(collectionPath, 'utf8')) as IconifyCollection;
+  const collection: unknown = JSON.parse(readFileSync(collectionPath, 'utf8'));
+  if (!isIconifyCollection(collection)) {
+    throw new Error(`${collectionPath} is not an Iconify collection`);
+  }
   const icons: CatalogIcon[] = [];
-  const entries = Object.entries(collection.icons).sort(([first], [second]) =>
+  const entries = Object.entries(collection.icons).toSorted(([first], [second]) =>
     first.localeCompare(second),
   );
   for (const [name, icon] of entries) {
@@ -253,9 +256,12 @@ async function buildIcons8(): Promise<CatalogIcon[]> {
   const icons: CatalogIcon[] = [];
   for (const file of readdirSync(vendorDirectory)
     .filter((entry) => entry.endsWith('.tsx'))
-    .sort()) {
+    .toSorted()) {
     const name = file.replace(/\.tsx$/, '').toLowerCase();
-    const componentModule = await import(join(vendorDirectory, file));
+    const componentModule: unknown = await import(join(vendorDirectory, file));
+    if (!isComponentModule(componentModule)) {
+      throw new Error(`${file} has no default component`);
+    }
     const markup = renderToStaticMarkup(createElement(componentModule.default));
     const { attributes, inner } = parseRootSvg(markup);
     const viewBox = attributes.get('viewBox');
@@ -281,6 +287,42 @@ function extractTitle(markup: string): string | undefined {
   return /<title>([\s\S]*?)<\/title>/.exec(markup)?.[1];
 }
 
+function hasIconifyDimensions(value: Record<string, unknown>): boolean {
+  return [value.height, value.left, value.top, value.width].every(
+    (dimension) => dimension === undefined || typeof dimension === 'number',
+  );
+}
+
+function isComponentModule(value: unknown): value is { default: ComponentType } {
+  return (
+    isRecord(value) &&
+    (typeof value.default === 'function' ||
+      (typeof value.default === 'object' && value.default !== null))
+  );
+}
+
+function isIconifyCollection(value: unknown): value is IconifyCollection {
+  return (
+    isRecord(value) &&
+    hasIconifyDimensions(value) &&
+    isRecord(value.icons) &&
+    Object.values(value.icons).every(isIconifyIcon)
+  );
+}
+
+function isIconifyIcon(value: unknown): value is IconifyIcon {
+  return (
+    isRecord(value) &&
+    hasIconifyDimensions(value) &&
+    typeof value.body === 'string' &&
+    (value.hidden === undefined || typeof value.hidden === 'boolean')
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 async function main(): Promise<void> {
   if (process.argv.includes('--if-missing') && existsSync(catalogPath)) {
     return;
@@ -294,7 +336,7 @@ async function main(): Promise<void> {
   }
 
   const nodeModules = join(projectRoot, 'node_modules');
-  const iconifyCollection = (prefix: string) =>
+  const iconifyCollection = (prefix: string): string =>
     join(nodeModules, '@iconify-json', prefix, 'icons.json');
   const icons: CatalogIcon[] = [
     ...(await buildIcons8()),
@@ -347,7 +389,7 @@ function namespaceReferences(markup: string, prefix: string): string {
   if (ids.size === 0) {
     return markup;
   }
-  const rename = (id: string) => `${prefix}-${id}`;
+  const rename = (id: string): string => `${prefix}-${id}`;
 
   return markup
     .replace(/\bid="([^"]+)"/g, (_, id: string) => `id="${rename(id)}"`)
@@ -383,18 +425,20 @@ function normalizeGlyph(markup: string, mode: IconSet['mode']): string {
 }
 
 function parseRootSvg(markup: string): { attributes: Map<string, string>; inner: string } {
-  const match = /<svg([^>]*)>([\s\S]*)<\/svg>\s*$/.exec(markup);
-  if (!match) {
+  const [, rootAttributes, inner] = /<svg([^>]*)>([\s\S]*)<\/svg>\s*$/.exec(markup) ?? [];
+  if (rootAttributes === undefined || inner === undefined) {
     throw new Error('markup is not a single <svg> element');
   }
   const attributes = new Map<string, string>();
-  for (const attribute of match[1].matchAll(/([\w:-]+)="([^"]*)"/g)) {
-    attributes.set(attribute[1], attribute[2]);
+  for (const [, name, value] of rootAttributes.matchAll(/([\w:-]+)="([^"]*)"/g)) {
+    if (name !== undefined && value !== undefined) {
+      attributes.set(name, value);
+    }
   }
 
   return {
     attributes,
-    inner: match[2].trim(),
+    inner: inner.trim(),
   };
 }
 

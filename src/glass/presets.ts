@@ -6,12 +6,14 @@ export interface StylePreset {
   name: string;
 }
 
+const skyPreset: StylePreset = {
+  backgroundBottom: '#2563eb',
+  backgroundTop: '#67e8f9',
+  name: 'Sky',
+};
+
 export const presets: StylePreset[] = [
-  {
-    backgroundBottom: '#2563eb',
-    backgroundTop: '#67e8f9',
-    name: 'Sky',
-  },
+  skyPreset,
   {
     backgroundBottom: '#6d28d9',
     backgroundTop: '#c4b5fd',
@@ -50,10 +52,10 @@ export const presets: StylePreset[] = [
 ];
 
 export const defaultStyle: GlassStyle = {
-  backgroundBottom: presets[0].backgroundBottom,
+  backgroundBottom: skyPreset.backgroundBottom,
   backgroundBottomOpacity: 1,
   backgroundGradient: true,
-  backgroundTop: presets[0].backgroundTop,
+  backgroundTop: skyPreset.backgroundTop,
   backgroundTopOpacity: 1,
   glassIntensity: 0,
   glassTint: '#ffffff',

@@ -1,9 +1,13 @@
 import { Card } from '@astryxdesign/core/Card';
-import { Selector, type SelectorOptionType } from '@astryxdesign/core/Selector';
+import {
+  Selector,
+  type SelectorOptionData,
+  type SelectorOptionType,
+} from '@astryxdesign/core/Selector';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
-import { useMemo, useState } from 'react';
+import { type ReactElement, useMemo, useState } from 'react';
 
 import type { Catalog, CatalogIcon, IconSetInfo } from '../catalog/types';
 
@@ -19,7 +23,7 @@ interface GalleryProps {
 
 const ALL_SETS = 'all';
 
-export function Gallery({ catalog, className, onSelect, selected }: GalleryProps) {
+export function Gallery({ catalog, className, onSelect, selected }: GalleryProps): ReactElement {
   const [query, setQuery] = useState('');
   const [setFilter, setSetFilter] = useState<null | string>(null);
   const results = useIconSearch(catalog, query, setFilter);
@@ -87,12 +91,12 @@ function buildSetOptions(catalog: Catalog): SelectorOptionType[] {
   for (const icon of catalog.icons) {
     iconCounts.set(icon.set, (iconCounts.get(icon.set) ?? 0) + 1);
   }
-  const toOption = (set: IconSetInfo) => ({
+  const toOption = (set: IconSetInfo): SelectorOptionData => ({
     description: `${(iconCounts.get(set.id) ?? 0).toLocaleString('en-US')} icons · ${set.license}`,
     label: set.label,
     value: set.id,
   });
-  const isColorSet = (set: IconSetInfo) => set.mode === 'glass' || set.mode === 'color';
+  const isColorSet = (set: IconSetInfo): boolean => set.mode === 'glass' || set.mode === 'color';
 
   return [
     {

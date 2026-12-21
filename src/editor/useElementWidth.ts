@@ -10,7 +10,9 @@ export function useElementWidth(elementRef: RefObject<HTMLElement | null>): numb
     }
     setWidth(element.clientWidth);
     const observer = new ResizeObserver(([entry]) => {
-      setWidth(entry.contentRect.width);
+      if (entry) {
+        setWidth(entry.contentRect.width);
+      }
     });
     observer.observe(element);
 

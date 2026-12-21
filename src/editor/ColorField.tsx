@@ -2,7 +2,7 @@ import { Field } from '@astryxdesign/core/Field';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Slider } from '@astryxdesign/core/Slider';
 import { Text } from '@astryxdesign/core/Text';
-import { useId } from 'react';
+import { type ReactElement, useId } from 'react';
 
 interface ColorFieldProps {
   label: string;
@@ -12,9 +12,15 @@ interface ColorFieldProps {
   value: string;
 }
 
-const formatPercent = (value: number) => `${Math.round(value * 100)}%`;
+const formatPercent = (value: number): string => `${Math.round(value * 100)}%`;
 
-export function ColorField({ label, onChange, onOpacityChange, opacity, value }: ColorFieldProps) {
+export function ColorField({
+  label,
+  onChange,
+  onOpacityChange,
+  opacity,
+  value,
+}: ColorFieldProps): ReactElement {
   const inputId = useId();
 
   return (

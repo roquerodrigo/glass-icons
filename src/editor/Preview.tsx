@@ -3,7 +3,7 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { useMemo, useState } from 'react';
+import { type ReactElement, useMemo, useState } from 'react';
 
 import type { GlassStyle, Glyph, OutputVariant } from '../glass/types';
 
@@ -54,7 +54,7 @@ const sizeSamples: SizeSample[] = [
   },
 ];
 
-export function Preview({ className, glyph, style }: PreviewProps) {
+export function Preview({ className, glyph, style }: PreviewProps): ReactElement {
   const [dock, setDock] = useState<DockTone>('dark');
   const shadow = useMemo(
     () => svgToDataUrl(composeIconSvg(glyph, style, shapedVariant, SHADOW_PIXEL_SIZE)),
@@ -125,7 +125,9 @@ export function Preview({ className, glyph, style }: PreviewProps) {
         <SegmentedControl
           label="Preview background"
           onChange={(value) => {
-            setDock(value as DockTone);
+            if (isDockTone(value)) {
+              setDock(value);
+            }
           }}
           size="sm"
           value={dock}
@@ -142,4 +144,8 @@ export function Preview({ className, glyph, style }: PreviewProps) {
       </VStack>
     </Card>
   );
+}
+
+function isDockTone(value: string): value is DockTone {
+  return value === 'dark' || value === 'light';
 }
