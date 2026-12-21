@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { Catalog, CatalogIcon } from './types';
 
+import { errorMessage } from '../errorMessage';
+import { isCatalog } from './isCatalog';
+
 export function catalogUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path}`;
 }
@@ -35,16 +38,19 @@ export function useCatalog(): { catalog: Catalog | null; error: null | string } 
           throw new Error(`catalog request failed with ${response.status}`);
         }
 
-        return response.json() as Promise<Catalog>;
+        return response.json();
       })
-      .then((data) => {
+      .then((data: unknown) => {
+        if (!isCatalog(data)) {
+          throw new Error('catalog has an unexpected format');
+        }
         if (!cancelled) {
           setCatalog(data);
         }
       })
-      .catch((error_: Error) => {
+      .catch((loadError: unknown) => {
         if (!cancelled) {
-          setError(error_.message);
+          setError(errorMessage(loadError));
         }
       });
 

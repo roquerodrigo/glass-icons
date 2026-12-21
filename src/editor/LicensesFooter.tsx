@@ -1,11 +1,11 @@
 import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { Fragment } from 'react';
+import { Fragment, type ReactElement } from 'react';
 
 import type { Catalog } from '../catalog/types';
 
-export function LicensesFooter({ catalog }: { catalog: Catalog | null }) {
+export function LicensesFooter({ catalog }: { catalog: Catalog | null }): ReactElement {
   return (
     <VStack gap={1.5}>
       <Text

@@ -2,7 +2,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { ScrollableArea } from '@astryxdesign/core/ScrollableArea';
 import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { VStack } from '@astryxdesign/core/VStack';
-import { memo, useEffect, useRef } from 'react';
+import { memo, type ReactElement, useEffect, useRef } from 'react';
 
 import type { CatalogIcon } from '../catalog/types';
 
@@ -31,9 +31,9 @@ const MINIMUM_TILE_PIXELS = 46;
 const TILE_GAP_PIXELS = 8;
 const OVERSCAN_ROWS = 4;
 
-const iconKey = (icon: CatalogIcon) => `${icon.set}/${icon.name}`;
+const iconKey = (icon: CatalogIcon): string => `${icon.set}/${icon.name}`;
 
-function gridGeometry(width: number) {
+function gridGeometry(width: number): { columns: number; rowHeight: number } {
   const columns = Math.max(
     1,
     Math.floor((width + TILE_GAP_PIXELS) / (MINIMUM_TILE_PIXELS + TILE_GAP_PIXELS)),
@@ -54,7 +54,7 @@ const IconRow = memo(function IconRow({
   rowHeight,
   rowIndex,
   selectedKey,
-}: IconRowProps) {
+}: IconRowProps): ReactElement {
   return (
     <Grid
       className="icon-grid-row"
@@ -87,7 +87,7 @@ const IconRow = memo(function IconRow({
   );
 });
 
-export function IconGrid({ darkTileSets, icons, onSelect, selected }: IconGridProps) {
+export function IconGrid({ darkTileSets, icons, onSelect, selected }: IconGridProps): ReactElement {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(contentRef);

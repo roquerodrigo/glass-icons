@@ -1,6 +1,7 @@
 import type { Glyph } from '../glass/types';
 import type { Catalog, CatalogIcon } from './types';
 
+import { parseViewBox } from '../glass/viewBox';
 import { catalogUrl } from './useCatalog';
 
 export function iconSvgUrl(icon: CatalogIcon): string {
@@ -39,7 +40,7 @@ async function measureOpticalCenter(
   markup: string,
   viewBox: string,
 ): Promise<null | { x: number; y: number }> {
-  const [minX, minY, viewWidth, viewHeight] = viewBox.split(/[\s,]+/).map(Number);
+  const { height, minX, minY, width } = parseViewBox(viewBox);
   const sized = markup.replace('<svg ', `<svg width="${MEASURE_SIZE}" height="${MEASURE_SIZE}" `);
   const image = new Image();
   const loaded = new Promise<void>((resolve, reject) => {
@@ -66,7 +67,7 @@ async function measureOpticalCenter(
   let momentY = 0;
   for (let y = 0; y < MEASURE_SIZE; y += 1) {
     for (let x = 0; x < MEASURE_SIZE; x += 1) {
-      const alpha = data[(y * MEASURE_SIZE + x) * 4 + 3];
+      const alpha = data[(y * MEASURE_SIZE + x) * 4 + 3] ?? 0;
       weight += alpha;
       momentX += alpha * (x + 0.5);
       momentY += alpha * (y + 0.5);
@@ -77,7 +78,7 @@ async function measureOpticalCenter(
   }
 
   return {
-    x: minX + (momentX / weight / MEASURE_SIZE) * viewWidth,
-    y: minY + (momentY / weight / MEASURE_SIZE) * viewHeight,
+    x: minX + (momentX / weight / MEASURE_SIZE) * width,
+    y: minY + (momentY / weight / MEASURE_SIZE) * height,
   };
 }

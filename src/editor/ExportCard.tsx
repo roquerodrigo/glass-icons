@@ -5,7 +5,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
-import { useState } from 'react';
+import { type ReactElement, useState } from 'react';
 
 import type { GlassStyle, Glyph } from '../glass/types';
 
@@ -20,12 +20,12 @@ interface ExportCardProps {
 
 const COPIED_FEEDBACK_MILLISECONDS = 2000;
 
-export function ExportCard({ className, glyph, iconName, style }: ExportCardProps) {
+export function ExportCard({ className, glyph, iconName, style }: ExportCardProps): ReactElement {
   const [appName, setAppName] = useState('My App');
   const [error, setError] = useState<null | string>(null);
   const [copied, setCopied] = useState(false);
 
-  const copyShareLink = async () => {
+  const copyShareLink = async (): Promise<void> => {
     await navigator.clipboard.writeText(window.location.href);
     setCopied(true);
     window.setTimeout(() => {
@@ -33,22 +33,22 @@ export function ExportCard({ className, glyph, iconName, style }: ExportCardProp
     }, COPIED_FEEDBACK_MILLISECONDS);
   };
 
-  const exportAssets = async () => {
+  const exportAssets = async (): Promise<void> => {
     if (!glyph) {
       return;
     }
     setError(null);
     try {
-      const shortName = appName.trim().split(/\s+/)[0] || 'App';
+      const [firstWord = ''] = appName.trim().split(/\s+/);
       const zip = await buildAssetZip(glyph, style, {
         backgroundColor: style.backgroundBottom,
         name: appName.trim() || 'My App',
-        shortName,
+        shortName: firstWord || 'App',
         themeColor: style.backgroundBottom,
       });
       downloadBlob(zip, `${iconName ?? 'icon'}-pwa-assets.zip`);
-    } catch (error_) {
-      setError(error_ instanceof Error ? error_.message : 'export failed');
+    } catch (exportError) {
+      setError(exportError instanceof Error ? exportError.message : 'export failed');
     }
   };
 

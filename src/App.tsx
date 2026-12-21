@@ -5,74 +5,39 @@ import { Layout, LayoutContent, LayoutFooter, LayoutHeader } from '@astryxdesign
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactElement, useEffect, useMemo, useState } from 'react';
 
 import './App.css';
-import type { CatalogIcon } from './catalog/types';
-import type { GlassStyle, Glyph } from './glass/types';
+import type { Catalog, CatalogIcon } from './catalog/types';
+import type { GlassStyle } from './glass/types';
 
-import { loadGlyph } from './catalog/glyphLoader';
 import { useCatalog } from './catalog/useCatalog';
+import { useGlyph } from './catalog/useGlyph';
 import { Controls } from './editor/Controls';
 import { ExportCard } from './editor/ExportCard';
 import { Gallery } from './editor/Gallery';
 import { LicensesFooter } from './editor/LicensesFooter';
 import { Preview } from './editor/Preview';
 import { backgroundStartColor } from './glass/background';
-import { readSharedState, syncUrl } from './share/urlState';
+import { readSharedState, type SharedIcon, syncUrl } from './share/urlState';
 
-export default function App() {
+export default function App(): ReactElement {
   const { catalog, error } = useCatalog();
   const shared = useMemo(() => readSharedState(window.location.search), []);
-  const [selected, setSelected] = useState<CatalogIcon | null>(null);
-  const [glyph, setGlyph] = useState<Glyph | null>(null);
-  const [glyphError, setGlyphError] = useState<null | string>(null);
+  const [picked, setPicked] = useState<CatalogIcon | null>(null);
+  const initial = useMemo(
+    () => (catalog ? findInitialIcon(catalog, shared.icon) : null),
+    [catalog, shared],
+  );
+  const selected = picked ?? initial;
+  const { error: glyphError, glyph } = useGlyph(selected, catalog);
   const [style, setStyle] = useState<GlassStyle>(shared.style);
-
-  useEffect(() => {
-    if (!catalog || selected) {
-      return;
-    }
-    const fromUrl = shared.icon
-      ? catalog.icons.find(
-          (icon) => icon.set === shared.icon?.set && icon.name === shared.icon?.name,
-        )
-      : undefined;
-    const initial =
-      fromUrl ??
-      catalog.icons.find((icon) => icon.set === 'icons8-glass' && icon.name === 'rocket') ??
-      catalog.icons[0];
-    setSelected(initial);
-  }, [catalog, selected, shared]);
 
   useEffect(() => {
     if (selected) {
       syncUrl(selected, style);
     }
   }, [selected, style]);
-
-  useEffect(() => {
-    if (!catalog || !selected) {
-      return;
-    }
-    let cancelled = false;
-    setGlyphError(null);
-    loadGlyph(selected, catalog)
-      .then((loaded) => {
-        if (!cancelled) {
-          setGlyph(loaded);
-        }
-      })
-      .catch((error_: Error) => {
-        if (!cancelled) {
-          setGlyphError(error_.message);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [catalog, selected]);
 
   return (
     <Layout
@@ -84,22 +49,14 @@ export default function App() {
       }
       header={
         <LayoutHeader>
-          <VStack gap={1}>
-            <Heading level={1}>Glass Icons</Heading>
-            <Text color="secondary">
-              Turn any open licensed icon into a Liquid Glass app icon and download the full PWA
-              asset kit.
-            </Text>
-          </VStack>
+          <PageTitle />
         </LayoutHeader>
       }
       height="auto"
-      style={
-        {
-          '--ambient-bottom': style.backgroundBottom,
-          '--ambient-top': backgroundStartColor(style),
-        } as React.CSSProperties
-      }
+      style={{
+        '--ambient-bottom': style.backgroundBottom,
+        '--ambient-top': backgroundStartColor(style),
+      }}
     >
       <LayoutContent isScrollable={false}>
         <VStack gap={4}>
@@ -126,7 +83,7 @@ export default function App() {
               <Gallery
                 catalog={catalog}
                 className="workbench-gallery"
-                onSelect={setSelected}
+                onSelect={setPicked}
                 selected={selected}
               />
             ) : (
@@ -162,5 +119,30 @@ export default function App() {
         </VStack>
       </LayoutContent>
     </Layout>
+  );
+}
+
+function findInitialIcon(catalog: Catalog, sharedIcon: null | SharedIcon): CatalogIcon | null {
+  const fromUrl = sharedIcon
+    ? catalog.icons.find((icon) => icon.set === sharedIcon.set && icon.name === sharedIcon.name)
+    : undefined;
+
+  return (
+    fromUrl ??
+    catalog.icons.find((icon) => icon.set === 'icons8-glass' && icon.name === 'rocket') ??
+    catalog.icons[0] ??
+    null
+  );
+}
+
+function PageTitle(): ReactElement {
+  return (
+    <VStack gap={1}>
+      <Heading level={1}>Glass Icons</Heading>
+      <Text color="secondary">
+        Turn any open licensed icon into a Liquid Glass app icon and download the full PWA asset
+        kit.
+      </Text>
+    </VStack>
   );
 }

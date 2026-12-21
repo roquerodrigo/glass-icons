@@ -21,7 +21,7 @@ export function useVisibleRows(
     if (!viewport || rowHeight <= 0) {
       return;
     }
-    const update = () => {
+    const update = (): void => {
       const start = Math.max(0, Math.floor(viewport.scrollTop / rowHeight) - overscanRows);
       const end = Math.min(
         rowCount,

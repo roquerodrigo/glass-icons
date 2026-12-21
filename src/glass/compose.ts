@@ -2,6 +2,7 @@ import type { GlassStyle, Glyph, OutputVariant } from './types';
 
 import { backgroundStartColor, backgroundStartOpacity } from './background';
 import { shapePath } from './shapes';
+import { parseViewBox } from './viewBox';
 
 export const CANVAS_SIZE = 512;
 
@@ -74,15 +75,15 @@ function clamp(value: number, limit: number): number {
 }
 
 function glyphLayer(glyph: Glyph, style: GlassStyle, variant: OutputVariant): string {
-  const [minX, minY, viewWidth, viewHeight] = glyph.viewBox.split(/[\s,]+/).map(Number);
+  const { height, minX, minY, width } = parseViewBox(glyph.viewBox);
   const target = CANVAS_SIZE * style.glyphScale * variant.safeZone;
-  const scale = target / Math.max(viewWidth, viewHeight);
+  const scale = target / Math.max(width, height);
   const center = {
-    x: minX + viewWidth / 2,
-    y: minY + viewHeight / 2,
+    x: minX + width / 2,
+    y: minY + height / 2,
   };
   if (style.opticalAlignment && glyph.opticalCenter) {
-    const shiftLimit = Math.max(viewWidth, viewHeight) * OPTICAL_MAX_SHIFT;
+    const shiftLimit = Math.max(width, height) * OPTICAL_MAX_SHIFT;
     center.x += clamp((glyph.opticalCenter.x - center.x) * OPTICAL_DAMPING, shiftLimit);
     center.y += clamp((glyph.opticalCenter.y - center.y) * OPTICAL_DAMPING, shiftLimit);
   }

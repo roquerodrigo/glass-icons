@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type ReactElement, useEffect, useRef } from 'react';
 
 import type { GlassStyle, Glyph, OutputVariant } from '../glass/types';
 
@@ -14,9 +14,16 @@ interface IconCanvasProps {
   variant: OutputVariant;
 }
 
-export function IconCanvas({ className, glyph, label, size, style, variant }: IconCanvasProps) {
+export function IconCanvas({
+  className,
+  glyph,
+  label,
+  size,
+  style,
+  variant,
+}: IconCanvasProps): ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pixelSize = Math.round(size * (window.devicePixelRatio || 1));
+  const pixelSize = Math.round(size * (window.devicePixelRatio > 0 ? window.devicePixelRatio : 1));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,7 +58,7 @@ export function IconCanvas({ className, glyph, label, size, style, variant }: Ic
       height={pixelSize}
       ref={canvasRef}
       role="img"
-      style={{ '--icon-size': `${size}px` } as React.CSSProperties}
+      style={{ '--icon-size': `${size}px` }}
       width={pixelSize}
     />
   );
