@@ -1,30 +1,24 @@
 export interface AppIdentity {
+  backgroundColor: string
   name: string
   shortName: string
   themeColor: string
-  backgroundColor: string
 }
 
-export function buildManifest(identity: AppIdentity): string {
-  return `${JSON.stringify(
-    {
-      name: identity.name,
-      short_name: identity.shortName,
-      start_url: '/',
-      display: 'standalone',
-      theme_color: identity.themeColor,
-      background_color: identity.backgroundColor,
-      icons: [
-        { src: 'icons/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-        { src: 'icons/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-        { src: 'icons/maskable-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-        { src: 'icons/maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-      ],
-    },
-    null,
-    2,
-  )}\n`
-}
+// JSON.stringify writes the members in the order of this list.
+const MANIFEST_MEMBER_ORDER = [
+  'name',
+  'short_name',
+  'start_url',
+  'display',
+  'theme_color',
+  'background_color',
+  'icons',
+  'src',
+  'sizes',
+  'type',
+  'purpose',
+]
 
 export function buildHeadSnippet(identity: AppIdentity): string {
   return [
@@ -36,4 +30,43 @@ export function buildHeadSnippet(identity: AppIdentity): string {
     `<meta name="theme-color" content="${identity.themeColor}">`,
     '',
   ].join('\n')
+}
+
+export function buildManifest(identity: AppIdentity): string {
+  return `${JSON.stringify(
+    {
+      background_color: identity.backgroundColor,
+      display: 'standalone',
+      icons: [
+        {
+sizes: '192x192',
+src: 'icons/pwa-192x192.png',
+type: 'image/png'
+},
+        {
+sizes: '512x512',
+src: 'icons/pwa-512x512.png',
+type: 'image/png'
+},
+        {
+purpose: 'maskable',
+sizes: '192x192',
+src: 'icons/maskable-192x192.png',
+type: 'image/png'
+},
+        {
+purpose: 'maskable',
+sizes: '512x512',
+src: 'icons/maskable-512x512.png',
+type: 'image/png'
+},
+      ],
+      name: identity.name,
+      short_name: identity.shortName,
+      start_url: '/',
+      theme_color: identity.themeColor,
+    },
+    MANIFEST_MEMBER_ORDER,
+    2,
+  )}\n`
 }

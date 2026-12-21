@@ -1,24 +1,26 @@
 import { useEffect, useRef } from 'react'
-import { drawSvgOnCanvas } from '../export/rasterize'
-import { composeIconSvg } from '../glass/compose'
+
 import type { GlassStyle, Glyph, OutputVariant } from '../glass/types'
 
+import { drawSvgOnCanvas } from '../export/rasterize'
+import { composeIconSvg } from '../glass/compose'
+
 interface IconCanvasProps {
+  className?: string
   glyph: Glyph | null
+  label: string
+  size: number
   style: GlassStyle
   variant: OutputVariant
-  size: number
-  label: string
-  className?: string
 }
 
-export function IconCanvas({ glyph, style, variant, size, label, className }: IconCanvasProps) {
+export function IconCanvas({ className, glyph, label, size, style, variant }: IconCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pixelSize = Math.round(size * (window.devicePixelRatio || 1))
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas) {return}
     let cancelled = false
     const svg = composeIconSvg(glyph, style, variant, pixelSize)
     const offscreen = document.createElement('canvas')
@@ -26,12 +28,13 @@ export function IconCanvas({ glyph, style, variant, size, label, className }: Ic
     offscreen.height = pixelSize
     drawSvgOnCanvas(svg, offscreen)
       .then(() => {
-        if (cancelled) return
+        if (cancelled) {return}
         const context = canvas.getContext('2d')
         context?.clearRect(0, 0, pixelSize, pixelSize)
         context?.drawImage(offscreen, 0, 0)
       })
       .catch(() => undefined)
+
     return () => {
       cancelled = true
     }
@@ -39,13 +42,13 @@ export function IconCanvas({ glyph, style, variant, size, label, className }: Ic
 
   return (
     <canvas
+      aria-label={label}
+      className={className ? `icon-canvas ${className}` : 'icon-canvas'}
+      height={pixelSize}
       ref={canvasRef}
       role="img"
-      aria-label={label}
-      width={pixelSize}
-      height={pixelSize}
-      className={className ? `icon-canvas ${className}` : 'icon-canvas'}
       style={{ '--icon-size': `${size}px` } as React.CSSProperties}
+      width={pixelSize}
     />
   )
 }
