@@ -55,6 +55,15 @@ will not pick those changes up.
   `xlink:href` rewritten to `href`: the composed SVG declares no `xlink`
   namespace, and an unbound prefix makes the whole image fail to load.
 
+## Linting
+
+`npm run lint` runs `tsc -b`, oxlint (`base` and `react` presets of
+`@roquerodrigo/lint-config`) and `prettier --check`, and fixes nothing;
+`npm run format` applies the fixes. `tsconfig.app.json` covers `src/` and
+`tsconfig.node.json` covers `scripts/` and the config files. Object keys are
+sorted, so output whose order matters states it: `MANIFEST_MEMBER_ORDER`,
+`CATALOG_MEMBER_ORDER`, and entry lists for the ZIP and the share link.
+
 ## CI / release
 
 GitHub Pages deploy runs on push to `main` (`.github/workflows/deploy.yml`:
