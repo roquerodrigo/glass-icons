@@ -6,73 +6,75 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { VStack } from '@astryxdesign/core/VStack'
 import { useState } from 'react'
-import { buildAssetZip, downloadBlob } from '../export/exportZip'
+
 import type { GlassStyle, Glyph } from '../glass/types'
 
+import { buildAssetZip, downloadBlob } from '../export/exportZip'
+
 interface ExportCardProps {
-  glyph: Glyph | null
-  style: GlassStyle
-  iconName: string | null
   className?: string
+  glyph: Glyph | null
+  iconName: null | string
+  style: GlassStyle
 }
 
 const COPIED_FEEDBACK_MILLISECONDS = 2000
 
-export function ExportCard({ glyph, style, iconName, className }: ExportCardProps) {
+export function ExportCard({ className, glyph, iconName, style }: ExportCardProps) {
   const [appName, setAppName] = useState('My App')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<null | string>(null)
   const [copied, setCopied] = useState(false)
 
   const copyShareLink = async () => {
     await navigator.clipboard.writeText(window.location.href)
     setCopied(true)
-    window.setTimeout(() => setCopied(false), COPIED_FEEDBACK_MILLISECONDS)
+    window.setTimeout(() =>{  setCopied(false); }, COPIED_FEEDBACK_MILLISECONDS)
   }
 
   const exportAssets = async () => {
-    if (!glyph) return
+    if (!glyph) {return}
     setError(null)
     try {
       const shortName = appName.trim().split(/\s+/)[0] || 'App'
       const zip = await buildAssetZip(glyph, style, {
+        backgroundColor: style.backgroundBottom,
         name: appName.trim() || 'My App',
         shortName,
         themeColor: style.backgroundBottom,
-        backgroundColor: style.backgroundBottom,
       })
       downloadBlob(zip, `${iconName ?? 'icon'}-pwa-assets.zip`)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'export failed')
+    } catch (error_) {
+      setError(error_ instanceof Error ? error_.message : 'export failed')
     }
   }
 
   return (
     <Card aria-label="Export" className={className}>
       <VStack gap={3}>
-        <TextInput label="App name" value={appName} onChange={setAppName} />
+        <TextInput label="App name" onChange={setAppName} value={appName} />
         <Button
-          label="Download PWA assets"
-          variant="primary"
-          size="lg"
-          isDisabled={!glyph}
           clickAction={exportAssets}
+          isDisabled={!glyph}
+          label="Download PWA assets"
+          size="lg"
+          variant="primary"
         />
         <Button
-          label={copied ? 'Link copied' : 'Copy share link'}
+          clickAction={copyShareLink}
           icon={<Icon icon={copied ? 'checkDouble' : 'copy'} />}
           isDisabled={!glyph}
-          clickAction={copyShareLink}
+          label={copied ? 'Link copied' : 'Copy share link'}
         />
-        <Text type="supporting" color="secondary">
+        <Text color="secondary" type="supporting">
           ZIP with PNG icons (192, 512, maskable, apple touch), favicons + .ico, the composed SVG, a manifest.webmanifest and a
           head snippet.
         </Text>
         {!glyph && (
-          <Text type="supporting" color="secondary">
+          <Text color="secondary" type="supporting">
             Pick an icon in the gallery to enable the export.
           </Text>
         )}
-        {error && <Banner status="error" title="The export failed" description={error} />}
+        {error && <Banner description={error} status="error" title="The export failed" />}
       </VStack>
     </Card>
   )

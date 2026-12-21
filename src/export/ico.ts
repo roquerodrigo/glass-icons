@@ -1,6 +1,6 @@
 export interface IcoEntry {
-  size: number
   png: Uint8Array
+  size: number
 }
 
 export function buildIco(entries: IcoEntry[]): Uint8Array {

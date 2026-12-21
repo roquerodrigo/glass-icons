@@ -1,17 +1,30 @@
+import type { GlassStyle, Glyph, OutputVariant } from './types'
+
 import { backgroundStartColor, backgroundStartOpacity } from './background'
 import { shapePath } from './shapes'
-import type { GlassStyle, Glyph, OutputVariant } from './types'
 
 export const CANVAS_SIZE = 512
 
 const OPTICAL_DAMPING = 0.4
 const OPTICAL_MAX_SHIFT = 0.05
 
-function clamp(value: number, limit: number): number {
-  return Math.min(limit, Math.max(-limit, value))
+export function composeIconSvg(glyph: Glyph | null, style: GlassStyle, variant: OutputVariant, pixelSize = CANVAS_SIZE): string {
+  const clipPathData = variant.fullBleed ? null : shapePath(style.shape, CANVAS_SIZE)
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}">`,
+    backgroundDefs(style, clipPathData),
+    backgroundLayers(style, variant, clipPathData),
+    glyph ? glyphLayer(glyph, style, variant) : '',
+    '</svg>',
+  ].join('')
 }
 
-function backgroundDefs(style: GlassStyle, clipPathData: string | null): string {
+export function svgToDataUrl(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+function backgroundDefs(style: GlassStyle, clipPathData: null | string): string {
   return [
     '<defs>',
     `<linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="${backgroundStartColor(style)}" stop-opacity="${backgroundStartOpacity(style)}"/><stop offset="1" stop-color="${style.backgroundBottom}" stop-opacity="${style.backgroundBottomOpacity}"/></linearGradient>`,
@@ -26,7 +39,7 @@ function backgroundDefs(style: GlassStyle, clipPathData: string | null): string 
   ].join('')
 }
 
-function backgroundLayers(style: GlassStyle, variant: OutputVariant, clipPathData: string | null): string {
+function backgroundLayers(style: GlassStyle, variant: OutputVariant, clipPathData: null | string): string {
   const size = CANVAS_SIZE
   const intensity = style.glassIntensity
   const layers = [
@@ -43,14 +56,22 @@ function backgroundLayers(style: GlassStyle, variant: OutputVariant, clipPathDat
     )
   }
   const group = layers.join('')
+
   return clipPathData ? `<g clip-path="url(#shape)">${group}</g>` : `<g>${group}</g>`
+}
+
+function clamp(value: number, limit: number): number {
+  return Math.min(limit, Math.max(-limit, value))
 }
 
 function glyphLayer(glyph: Glyph, style: GlassStyle, variant: OutputVariant): string {
   const [minX, minY, viewWidth, viewHeight] = glyph.viewBox.split(/[\s,]+/).map(Number)
   const target = CANVAS_SIZE * style.glyphScale * variant.safeZone
   const scale = target / Math.max(viewWidth, viewHeight)
-  const center = { x: minX + viewWidth / 2, y: minY + viewHeight / 2 }
+  const center = {
+x: minX + viewWidth / 2,
+y: minY + viewHeight / 2
+}
   if (style.opticalAlignment && glyph.opticalCenter) {
     const shiftLimit = Math.max(viewWidth, viewHeight) * OPTICAL_MAX_SHIFT
     center.x += clamp((glyph.opticalCenter.x - center.x) * OPTICAL_DAMPING, shiftLimit)
@@ -59,25 +80,11 @@ function glyphLayer(glyph: Glyph, style: GlassStyle, variant: OutputVariant): st
   const translateX = CANVAS_SIZE / 2 - center.x * scale
   const translateY = CANVAS_SIZE / 2 - center.y * scale
   const markup = glyph.mode === 'glass' ? glyph.markup.replaceAll('#fff', style.glassTint) : glyph.markup
+
   return [
     `<g filter="url(#glyphShadow)" opacity="${style.glyphOpacity}">`,
     `<g transform="translate(${translateX.toFixed(2)},${translateY.toFixed(2)}) scale(${scale.toFixed(4)})" color="${style.glyphColor}">`,
     markup,
     '</g></g>',
   ].join('')
-}
-
-export function composeIconSvg(glyph: Glyph | null, style: GlassStyle, variant: OutputVariant, pixelSize = CANVAS_SIZE): string {
-  const clipPathData = variant.fullBleed ? null : shapePath(style.shape, CANVAS_SIZE)
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}">`,
-    backgroundDefs(style, clipPathData),
-    backgroundLayers(style, variant, clipPathData),
-    glyph ? glyphLayer(glyph, style, variant) : '',
-    '</svg>',
-  ].join('')
-}
-
-export function svgToDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

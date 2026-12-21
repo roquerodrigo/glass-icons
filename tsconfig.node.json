@@ -1,4 +1,5 @@
 {
+  "extends": "@roquerodrigo/lint-config/tsconfig",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "target": "es2023",
@@ -19,5 +20,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["oxlint.config.ts", "scripts", "vite.config.ts"]
 }

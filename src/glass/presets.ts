@@ -1,35 +1,67 @@
 import type { GlassStyle } from './types'
 
 export interface StylePreset {
-  name: string
-  backgroundTop: string
   backgroundBottom: string
+  backgroundTop: string
+  name: string
 }
 
 export const presets: StylePreset[] = [
-  { name: 'Sky', backgroundTop: '#67e8f9', backgroundBottom: '#2563eb' },
-  { name: 'Violet', backgroundTop: '#c4b5fd', backgroundBottom: '#6d28d9' },
-  { name: 'Sunset', backgroundTop: '#fcd34d', backgroundBottom: '#ea580c' },
-  { name: 'Rose', backgroundTop: '#fda4af', backgroundBottom: '#be123c' },
-  { name: 'Mint', backgroundTop: '#6ee7b7', backgroundBottom: '#047857' },
-  { name: 'Ocean', backgroundTop: '#22d3ee', backgroundBottom: '#0e7490' },
-  { name: 'Flamingo', backgroundTop: '#f9a8d4', backgroundBottom: '#9d174d' },
-  { name: 'Graphite', backgroundTop: '#64748b', backgroundBottom: '#0f172a' },
+  {
+backgroundBottom: '#2563eb',
+backgroundTop: '#67e8f9',
+name: 'Sky'
+},
+  {
+backgroundBottom: '#6d28d9',
+backgroundTop: '#c4b5fd',
+name: 'Violet'
+},
+  {
+backgroundBottom: '#ea580c',
+backgroundTop: '#fcd34d',
+name: 'Sunset'
+},
+  {
+backgroundBottom: '#be123c',
+backgroundTop: '#fda4af',
+name: 'Rose'
+},
+  {
+backgroundBottom: '#047857',
+backgroundTop: '#6ee7b7',
+name: 'Mint'
+},
+  {
+backgroundBottom: '#0e7490',
+backgroundTop: '#22d3ee',
+name: 'Ocean'
+},
+  {
+backgroundBottom: '#9d174d',
+backgroundTop: '#f9a8d4',
+name: 'Flamingo'
+},
+  {
+backgroundBottom: '#0f172a',
+backgroundTop: '#64748b',
+name: 'Graphite'
+},
 ]
 
 export const defaultStyle: GlassStyle = {
-  backgroundTop: presets[0].backgroundTop,
   backgroundBottom: presets[0].backgroundBottom,
-  backgroundGradient: true,
-  backgroundTopOpacity: 1,
   backgroundBottomOpacity: 1,
-  glyphColor: '#ffffff',
+  backgroundGradient: true,
+  backgroundTop: presets[0].backgroundTop,
+  backgroundTopOpacity: 1,
+  glassIntensity: 0,
   glassTint: '#ffffff',
+  glyphColor: '#ffffff',
   glyphOpacity: 1,
   glyphScale: 0.65,
-  glassIntensity: 0,
-  shadowOpacity: 0.5,
-  shadowBlur: 32,
   opticalAlignment: false,
+  shadowBlur: 32,
+  shadowOpacity: 0.5,
   shape: 'rounded',
 }

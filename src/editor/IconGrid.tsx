@@ -3,26 +3,28 @@ import { ScrollableArea } from '@astryxdesign/core/ScrollableArea'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { VStack } from '@astryxdesign/core/VStack'
 import { memo, useEffect, useRef } from 'react'
-import { iconSvgUrl } from '../catalog/glyphLoader'
+
 import type { CatalogIcon } from '../catalog/types'
+
+import { iconSvgUrl } from '../catalog/glyphLoader'
 import { useElementWidth } from './useElementWidth'
 import { useVisibleRows } from './useVisibleRows'
 
 interface IconGridProps {
-  icons: CatalogIcon[]
-  selected: CatalogIcon | null
   darkTileSets: Set<string>
+  icons: CatalogIcon[]
   onSelect: (icon: CatalogIcon) => void
+  selected: CatalogIcon | null
 }
 
 interface IconRowProps {
-  icons: CatalogIcon[]
-  rowIndex: number
   columns: number
-  rowHeight: number
-  selectedKey: string | null
   darkTileSets: Set<string>
+  icons: CatalogIcon[]
   onSelect: (icon: CatalogIcon) => void
+  rowHeight: number
+  rowIndex: number
+  selectedKey: null | string
 }
 
 const MINIMUM_TILE_PIXELS = 46
@@ -34,29 +36,33 @@ const iconKey = (icon: CatalogIcon) => `${icon.set}/${icon.name}`
 function gridGeometry(width: number) {
   const columns = Math.max(1, Math.floor((width + TILE_GAP_PIXELS) / (MINIMUM_TILE_PIXELS + TILE_GAP_PIXELS)))
   const tileSize = (width - TILE_GAP_PIXELS * (columns - 1)) / columns
-  return { columns, rowHeight: tileSize + TILE_GAP_PIXELS }
+
+  return {
+columns,
+rowHeight: tileSize + TILE_GAP_PIXELS
+}
 }
 
-const IconRow = memo(function IconRow({ icons, rowIndex, columns, rowHeight, selectedKey, darkTileSets, onSelect }: IconRowProps) {
+const IconRow = memo(function IconRow({ columns, darkTileSets, icons, onSelect, rowHeight, rowIndex, selectedKey }: IconRowProps) {
   return (
-    <Grid columns={columns} gap={2} className="icon-grid-row" style={{ transform: `translateY(${rowIndex * rowHeight}px)` }}>
+    <Grid className="icon-grid-row" columns={columns} gap={2} style={{ transform: `translateY(${rowIndex * rowHeight}px)` }}>
       {icons.slice(rowIndex * columns, (rowIndex + 1) * columns).map((icon) => (
         <ToggleButton
+          className={`icon-tile ${darkTileSets.has(icon.set) ? 'icon-tile-dark' : 'icon-tile-light'}`}
+          isPressed={iconKey(icon) === selectedKey}
           key={iconKey(icon)}
           label={icon.title ?? icon.name}
+          onPressedChange={() =>{  onSelect(icon); }}
           tooltip={icon.title ?? icon.name}
-          isPressed={iconKey(icon) === selectedKey}
-          onPressedChange={() => onSelect(icon)}
-          className={`icon-tile ${darkTileSets.has(icon.set) ? 'icon-tile-dark' : 'icon-tile-light'}`}
         >
-          <img src={iconSvgUrl(icon)} alt="" loading="lazy" decoding="async" width="28" height="28" />
+          <img alt="" decoding="async" height="28" loading="lazy" src={iconSvgUrl(icon)} width="28" />
         </ToggleButton>
       ))}
     </Grid>
   )
 })
 
-export function IconGrid({ icons, selected, darkTileSets, onSelect }: IconGridProps) {
+export function IconGrid({ darkTileSets, icons, onSelect, selected }: IconGridProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const width = useElementWidth(contentRef)
@@ -71,18 +77,18 @@ export function IconGrid({ icons, selected, darkTileSets, onSelect }: IconGridPr
   }, [icons])
 
   return (
-    <ScrollableArea ref={viewportRef} label="Icons" padding={1} className="gallery-scroll">
-      <VStack ref={contentRef} height={rowCount * rowHeight} className="icon-grid">
+    <ScrollableArea className="gallery-scroll" label="Icons" padding={1} ref={viewportRef}>
+      <VStack className="icon-grid" height={rowCount * rowHeight} ref={contentRef}>
         {rowIndexes.map((rowIndex) => (
           <IconRow
-            key={rowIndex}
-            icons={icons}
-            rowIndex={rowIndex}
             columns={columns}
-            rowHeight={rowHeight}
-            selectedKey={selectedKey}
             darkTileSets={darkTileSets}
+            icons={icons}
+            key={rowIndex}
             onSelect={onSelect}
+            rowHeight={rowHeight}
+            rowIndex={rowIndex}
+            selectedKey={selectedKey}
           />
         ))}
       </VStack>

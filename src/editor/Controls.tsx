@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Card } from '@astryxdesign/core/Card'
 import { HStack } from '@astryxdesign/core/HStack'
 import { Slider } from '@astryxdesign/core/Slider'
@@ -5,85 +7,52 @@ import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { VStack } from '@astryxdesign/core/VStack'
-import type { ReactNode } from 'react'
+
+import type { GlassStyle, GlyphMode, IconShape } from '../glass/types'
+
 import { backgroundFill } from '../glass/background'
 import { presets } from '../glass/presets'
-import type { GlassStyle, GlyphMode, IconShape } from '../glass/types'
 import { ColorField } from './ColorField'
 
 interface ControlsProps {
-  style: GlassStyle
+  className?: string
   glyphMode: GlyphMode | null
   onChange: (style: GlassStyle) => void
-  className?: string
+  style: GlassStyle
 }
 
 const shapes: { id: IconShape; label: string }[] = [
-  { id: 'squircle', label: 'Squircle' },
-  { id: 'circle', label: 'Circle' },
-  { id: 'rounded', label: 'Rounded' },
-  { id: 'square', label: 'Square' },
+  {
+id: 'squircle',
+label: 'Squircle'
+},
+  {
+id: 'circle',
+label: 'Circle'
+},
+  {
+id: 'rounded',
+label: 'Rounded'
+},
+  {
+id: 'square',
+label: 'Square'
+},
 ]
 
 const formatPercent = (value: number) => `${Math.round(value * 100)}%`
 
-function ControlGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <VStack gap={2}>
-      <Text type="label" color="secondary">
-        {title}
-      </Text>
-      {children}
-    </VStack>
-  )
-}
-
 interface GlyphPaintFieldProps {
   glyphMode: GlyphMode | null
-  style: GlassStyle
   patch: (changes: Partial<GlassStyle>) => void
+  style: GlassStyle
 }
 
-function GlyphPaintField({ glyphMode, style, patch }: GlyphPaintFieldProps) {
-  const changeOpacity = (glyphOpacity: number) => patch({ glyphOpacity })
-  if (glyphMode === 'color') {
-    return (
-      <Slider
-        label="Opacity"
-        min={0}
-        max={1}
-        step={0.05}
-        value={style.glyphOpacity}
-        formatValue={formatPercent}
-        valueDisplay="text"
-        onChange={changeOpacity}
-      />
-    )
-  }
-  if (glyphMode === 'glass') {
-    return (
-      <ColorField
-        label="Tint"
-        value={style.glassTint}
-        opacity={style.glyphOpacity}
-        onChange={(glassTint) => patch({ glassTint })}
-        onOpacityChange={changeOpacity}
-      />
-    )
-  }
-  return (
-    <ColorField
-      label="Color"
-      value={style.glyphColor}
-      opacity={style.glyphOpacity}
-      onChange={(glyphColor) => patch({ glyphColor })}
-      onOpacityChange={changeOpacity}
-    />
-  )
-}
-
-export function Controls({ style, glyphMode, onChange, className }: ControlsProps) {
-  const patch = (changes: Partial<GlassStyle>) => onChange({ ...style, ...changes })
+export function Controls({ className, glyphMode, onChange, style }: ControlsProps) {
+  const patch = (changes: Partial<GlassStyle>) =>{  onChange({
+...style,
+...changes
+}); }
 
   return (
     <Card aria-label="Style controls" className={className}>
@@ -92,15 +61,18 @@ export function Controls({ style, glyphMode, onChange, className }: ControlsProp
           <HStack gap={1} wrap="wrap">
             {presets.map((preset) => (
               <ToggleButton
-                key={preset.name}
-                label={preset.name}
-                tooltip={preset.name}
                 className="preset-button"
                 isPressed={
                   style.backgroundBottom === preset.backgroundBottom &&
                   (!style.backgroundGradient || style.backgroundTop === preset.backgroundTop)
                 }
-                onPressedChange={() => patch({ backgroundTop: preset.backgroundTop, backgroundBottom: preset.backgroundBottom })}
+                key={preset.name}
+                label={preset.name}
+                onPressedChange={() =>{  patch({
+backgroundBottom: preset.backgroundBottom,
+backgroundTop: preset.backgroundTop
+}); }}
+                tooltip={preset.name}
               >
                 <span
                   className="preset-swatch"
@@ -114,107 +86,157 @@ export function Controls({ style, glyphMode, onChange, className }: ControlsProp
         <ControlGroup title="Background">
           <Switch
             label="Gradient"
+            onChange={(backgroundGradient) =>{  patch({ backgroundGradient }); }}
             value={style.backgroundGradient}
-            onChange={(backgroundGradient) => patch({ backgroundGradient })}
           />
           {style.backgroundGradient ? (
             <VStack gap={3}>
               <ColorField
                 label="Top"
-                value={style.backgroundTop}
+                onChange={(backgroundTop) =>{  patch({ backgroundTop }); }}
+                onOpacityChange={(backgroundTopOpacity) =>{  patch({ backgroundTopOpacity }); }}
                 opacity={style.backgroundTopOpacity}
-                onChange={(backgroundTop) => patch({ backgroundTop })}
-                onOpacityChange={(backgroundTopOpacity) => patch({ backgroundTopOpacity })}
+                value={style.backgroundTop}
               />
               <ColorField
                 label="Bottom"
-                value={style.backgroundBottom}
+                onChange={(backgroundBottom) =>{  patch({ backgroundBottom }); }}
+                onOpacityChange={(backgroundBottomOpacity) =>{  patch({ backgroundBottomOpacity }); }}
                 opacity={style.backgroundBottomOpacity}
-                onChange={(backgroundBottom) => patch({ backgroundBottom })}
-                onOpacityChange={(backgroundBottomOpacity) => patch({ backgroundBottomOpacity })}
+                value={style.backgroundBottom}
               />
             </VStack>
           ) : (
             <ColorField
               label="Color"
-              value={style.backgroundBottom}
+              onChange={(backgroundBottom) =>{  patch({ backgroundBottom }); }}
+              onOpacityChange={(backgroundBottomOpacity) =>{  patch({ backgroundBottomOpacity }); }}
               opacity={style.backgroundBottomOpacity}
-              onChange={(backgroundBottom) => patch({ backgroundBottom })}
-              onOpacityChange={(backgroundBottomOpacity) => patch({ backgroundBottomOpacity })}
+              value={style.backgroundBottom}
             />
           )}
         </ControlGroup>
 
         <ControlGroup title="Glyph">
-          <GlyphPaintField glyphMode={glyphMode} style={style} patch={patch} />
+          <GlyphPaintField glyphMode={glyphMode} patch={patch} style={style} />
           <Slider
+            formatValue={formatPercent}
             label="Size"
-            min={0.35}
             max={0.8}
+            min={0.35}
+            onChange={(glyphScale: number) =>{  patch({ glyphScale }); }}
             step={0.01}
             value={style.glyphScale}
-            formatValue={formatPercent}
             valueDisplay="text"
-            onChange={(glyphScale: number) => patch({ glyphScale })}
           />
           <Switch
-            label="Optical centering"
             description="Center by the glyph's visual mass instead of its bounding box"
+            label="Optical centering"
+            onChange={(opticalAlignment) =>{  patch({ opticalAlignment }); }}
             value={style.opticalAlignment}
-            onChange={(opticalAlignment) => patch({ opticalAlignment })}
           />
         </ControlGroup>
 
         <ControlGroup title="Glass">
           <Slider
+            formatValue={formatPercent}
             label="Intensity"
-            min={0}
             max={1}
+            min={0}
+            onChange={(glassIntensity: number) =>{  patch({ glassIntensity }); }}
             step={0.05}
             value={style.glassIntensity}
-            formatValue={formatPercent}
             valueDisplay="text"
-            onChange={(glassIntensity: number) => patch({ glassIntensity })}
           />
         </ControlGroup>
 
         <ControlGroup title="Shadow">
           <Slider
+            formatValue={formatPercent}
             label="Opacity"
-            min={0}
             max={1}
+            min={0}
+            onChange={(shadowOpacity: number) =>{  patch({ shadowOpacity }); }}
             step={0.05}
             value={style.shadowOpacity}
-            formatValue={formatPercent}
             valueDisplay="text"
-            onChange={(shadowOpacity: number) => patch({ shadowOpacity })}
           />
           <Slider
+            formatValue={(value) => `${value}px`}
             label="Blur"
-            min={0}
             max={32}
+            min={0}
+            onChange={(shadowBlur: number) =>{  patch({ shadowBlur }); }}
             step={1}
             value={style.shadowBlur}
-            formatValue={(value) => `${value}px`}
             valueDisplay="text"
-            onChange={(shadowBlur: number) => patch({ shadowBlur })}
           />
         </ControlGroup>
 
         <ControlGroup title="Shape">
-          <HStack gap={1} wrap="wrap" role="group" aria-label="Shape">
+          <HStack aria-label="Shape" gap={1} role="group" wrap="wrap">
             {shapes.map((shape) => (
               <ToggleButton
+                isPressed={style.shape === shape.id}
                 key={shape.id}
                 label={shape.label}
+                onPressedChange={() =>{  patch({ shape: shape.id }); }}
                 size="sm"
-                isPressed={style.shape === shape.id}
-                onPressedChange={() => patch({ shape: shape.id })}
               />
             ))}
           </HStack>
         </ControlGroup>
       </VStack>
     </Card>
+  )
+}
+
+function ControlGroup({ children, title }: { children: ReactNode; title: string; }) {
+  return (
+    <VStack gap={2}>
+      <Text color="secondary" type="label">
+        {title}
+      </Text>
+      {children}
+    </VStack>
+  )
+}
+
+function GlyphPaintField({ glyphMode, patch, style }: GlyphPaintFieldProps) {
+  const changeOpacity = (glyphOpacity: number) =>{  patch({ glyphOpacity }); }
+  if (glyphMode === 'color') {
+    return (
+      <Slider
+        formatValue={formatPercent}
+        label="Opacity"
+        max={1}
+        min={0}
+        onChange={changeOpacity}
+        step={0.05}
+        value={style.glyphOpacity}
+        valueDisplay="text"
+      />
+    )
+  }
+  if (glyphMode === 'glass') {
+    return (
+      <ColorField
+        label="Tint"
+        onChange={(glassTint) =>{  patch({ glassTint }); }}
+        onOpacityChange={changeOpacity}
+        opacity={style.glyphOpacity}
+        value={style.glassTint}
+      />
+    )
+  }
+
+  return (
+    <ColorField
+      label="Color"
+      onChange={(glyphColor) =>{  patch({ glyphColor }); }}
+      onOpacityChange={changeOpacity}
+      opacity={style.glyphOpacity}
+      value={style.glyphColor}
+    />
   )
 }
