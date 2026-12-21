@@ -1,8 +1,8 @@
 export interface AppIdentity {
-  backgroundColor: string
-  name: string
-  shortName: string
-  themeColor: string
+  backgroundColor: string;
+  name: string;
+  shortName: string;
+  themeColor: string;
 }
 
 // JSON.stringify writes the members in the order of this list.
@@ -18,7 +18,7 @@ const MANIFEST_MEMBER_ORDER = [
   'sizes',
   'type',
   'purpose',
-]
+];
 
 export function buildHeadSnippet(identity: AppIdentity): string {
   return [
@@ -29,7 +29,7 @@ export function buildHeadSnippet(identity: AppIdentity): string {
     '<link rel="manifest" href="/manifest.webmanifest">',
     `<meta name="theme-color" content="${identity.themeColor}">`,
     '',
-  ].join('\n')
+  ].join('\n');
 }
 
 export function buildManifest(identity: AppIdentity): string {
@@ -39,27 +39,27 @@ export function buildManifest(identity: AppIdentity): string {
       display: 'standalone',
       icons: [
         {
-sizes: '192x192',
-src: 'icons/pwa-192x192.png',
-type: 'image/png'
-},
+          sizes: '192x192',
+          src: 'icons/pwa-192x192.png',
+          type: 'image/png',
+        },
         {
-sizes: '512x512',
-src: 'icons/pwa-512x512.png',
-type: 'image/png'
-},
+          sizes: '512x512',
+          src: 'icons/pwa-512x512.png',
+          type: 'image/png',
+        },
         {
-purpose: 'maskable',
-sizes: '192x192',
-src: 'icons/maskable-192x192.png',
-type: 'image/png'
-},
+          purpose: 'maskable',
+          sizes: '192x192',
+          src: 'icons/maskable-192x192.png',
+          type: 'image/png',
+        },
         {
-purpose: 'maskable',
-sizes: '512x512',
-src: 'icons/maskable-512x512.png',
-type: 'image/png'
-},
+          purpose: 'maskable',
+          sizes: '512x512',
+          src: 'icons/maskable-512x512.png',
+          type: 'image/png',
+        },
       ],
       name: identity.name,
       short_name: identity.shortName,
@@ -68,5 +68,5 @@ type: 'image/png'
     },
     MANIFEST_MEMBER_ORDER,
     2,
-  )}\n`
+  )}\n`;
 }

@@ -1,15 +1,20 @@
-import type { GlassStyle, Glyph, OutputVariant } from './types'
+import type { GlassStyle, Glyph, OutputVariant } from './types';
 
-import { backgroundStartColor, backgroundStartOpacity } from './background'
-import { shapePath } from './shapes'
+import { backgroundStartColor, backgroundStartOpacity } from './background';
+import { shapePath } from './shapes';
 
-export const CANVAS_SIZE = 512
+export const CANVAS_SIZE = 512;
 
-const OPTICAL_DAMPING = 0.4
-const OPTICAL_MAX_SHIFT = 0.05
+const OPTICAL_DAMPING = 0.4;
+const OPTICAL_MAX_SHIFT = 0.05;
 
-export function composeIconSvg(glyph: Glyph | null, style: GlassStyle, variant: OutputVariant, pixelSize = CANVAS_SIZE): string {
-  const clipPathData = variant.fullBleed ? null : shapePath(style.shape, CANVAS_SIZE)
+export function composeIconSvg(
+  glyph: Glyph | null,
+  style: GlassStyle,
+  variant: OutputVariant,
+  pixelSize = CANVAS_SIZE,
+): string {
+  const clipPathData = variant.fullBleed ? null : shapePath(style.shape, CANVAS_SIZE);
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}">`,
@@ -17,11 +22,11 @@ export function composeIconSvg(glyph: Glyph | null, style: GlassStyle, variant: 
     backgroundLayers(style, variant, clipPathData),
     glyph ? glyphLayer(glyph, style, variant) : '',
     '</svg>',
-  ].join('')
+  ].join('');
 }
 
 export function svgToDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 function backgroundDefs(style: GlassStyle, clipPathData: null | string): string {
@@ -36,55 +41,60 @@ function backgroundDefs(style: GlassStyle, clipPathData: null | string): string 
     `<filter id="glyphShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="${style.shadowBlur}" flood-color="#000" flood-opacity="${style.shadowOpacity}"/></filter>`,
     clipPathData ? `<clipPath id="shape"><path d="${clipPathData}"/></clipPath>` : '',
     '</defs>',
-  ].join('')
+  ].join('');
 }
 
-function backgroundLayers(style: GlassStyle, variant: OutputVariant, clipPathData: null | string): string {
-  const size = CANVAS_SIZE
-  const intensity = style.glassIntensity
+function backgroundLayers(
+  style: GlassStyle,
+  variant: OutputVariant,
+  clipPathData: null | string,
+): string {
+  const size = CANVAS_SIZE;
+  const intensity = style.glassIntensity;
   const layers = [
     `<rect width="${size}" height="${size}" fill="url(#bg)"/>`,
     `<rect width="${size}" height="${size}" fill="url(#sheen)" opacity="${(0.9 * intensity).toFixed(3)}"/>`,
     `<ellipse cx="${size / 2}" cy="-60" rx="${size * 0.66}" ry="${size * 0.4}" fill="#fff" opacity="${(0.32 * intensity).toFixed(3)}" filter="url(#softer)"/>`,
     `<path d="M0,0H${size}V${size * 0.28}Q${size / 2},${size * 0.45} 0,${size * 0.28}Z" fill="url(#gloss)" opacity="${(0.85 * intensity).toFixed(3)}"/>`,
     `<ellipse cx="${size / 2}" cy="${size * 1.16}" rx="${size * 0.74}" ry="${size * 0.32}" fill="#000" opacity="${(0.22 * intensity).toFixed(3)}" filter="url(#softer)"/>`,
-  ]
+  ];
   if (!variant.fullBleed && clipPathData) {
     layers.push(
       `<path d="${clipPathData}" fill="none" stroke="url(#rim)" stroke-width="10" opacity="${(0.55 * intensity).toFixed(3)}" filter="url(#soft)"/>`,
       `<path d="${clipPathData}" fill="none" stroke="url(#rim)" stroke-width="3" opacity="${(0.9 * intensity).toFixed(3)}"/>`,
-    )
+    );
   }
-  const group = layers.join('')
+  const group = layers.join('');
 
-  return clipPathData ? `<g clip-path="url(#shape)">${group}</g>` : `<g>${group}</g>`
+  return clipPathData ? `<g clip-path="url(#shape)">${group}</g>` : `<g>${group}</g>`;
 }
 
 function clamp(value: number, limit: number): number {
-  return Math.min(limit, Math.max(-limit, value))
+  return Math.min(limit, Math.max(-limit, value));
 }
 
 function glyphLayer(glyph: Glyph, style: GlassStyle, variant: OutputVariant): string {
-  const [minX, minY, viewWidth, viewHeight] = glyph.viewBox.split(/[\s,]+/).map(Number)
-  const target = CANVAS_SIZE * style.glyphScale * variant.safeZone
-  const scale = target / Math.max(viewWidth, viewHeight)
+  const [minX, minY, viewWidth, viewHeight] = glyph.viewBox.split(/[\s,]+/).map(Number);
+  const target = CANVAS_SIZE * style.glyphScale * variant.safeZone;
+  const scale = target / Math.max(viewWidth, viewHeight);
   const center = {
-x: minX + viewWidth / 2,
-y: minY + viewHeight / 2
-}
+    x: minX + viewWidth / 2,
+    y: minY + viewHeight / 2,
+  };
   if (style.opticalAlignment && glyph.opticalCenter) {
-    const shiftLimit = Math.max(viewWidth, viewHeight) * OPTICAL_MAX_SHIFT
-    center.x += clamp((glyph.opticalCenter.x - center.x) * OPTICAL_DAMPING, shiftLimit)
-    center.y += clamp((glyph.opticalCenter.y - center.y) * OPTICAL_DAMPING, shiftLimit)
+    const shiftLimit = Math.max(viewWidth, viewHeight) * OPTICAL_MAX_SHIFT;
+    center.x += clamp((glyph.opticalCenter.x - center.x) * OPTICAL_DAMPING, shiftLimit);
+    center.y += clamp((glyph.opticalCenter.y - center.y) * OPTICAL_DAMPING, shiftLimit);
   }
-  const translateX = CANVAS_SIZE / 2 - center.x * scale
-  const translateY = CANVAS_SIZE / 2 - center.y * scale
-  const markup = glyph.mode === 'glass' ? glyph.markup.replaceAll('#fff', style.glassTint) : glyph.markup
+  const translateX = CANVAS_SIZE / 2 - center.x * scale;
+  const translateY = CANVAS_SIZE / 2 - center.y * scale;
+  const markup =
+    glyph.mode === 'glass' ? glyph.markup.replaceAll('#fff', style.glassTint) : glyph.markup;
 
   return [
     `<g filter="url(#glyphShadow)" opacity="${style.glyphOpacity}">`,
     `<g transform="translate(${translateX.toFixed(2)},${translateY.toFixed(2)}) scale(${scale.toFixed(4)})" color="${style.glyphColor}">`,
     markup,
     '</g></g>',
-  ].join('')
+  ].join('');
 }
