@@ -39,14 +39,14 @@ npm run build
 
 ## Architecture
 
-| Path | Responsibility |
-| --- | --- |
-| `scripts/build-catalog.ts` | Extracts and normalizes SVGs from the icon packages (plain SVG files, `@iconify-json/*` collections and the static `@meteocons/svg-static` build) into `public/icons/` plus a searchable `public/catalog.json` |
-| `src/catalog/` | Catalog loading, search and glyph fetching |
-| `src/glass/` | The Liquid Glass engine: shapes, layered background, composition into a standalone SVG |
-| `src/editor/` | Gallery, live preview, style controls and the export card, composed from Astryx components |
-| `src/export/` | SVG rasterization to PNG, ICO assembly, manifest generation and ZIP packaging |
-| `vendor/icons8-liquid-glass/` | Vendored copy of the Icons8 Liquid Glass icons (MIT), pinned to the commit recorded in `COMMIT` |
+| Path                          | Responsibility                                                                                                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/build-catalog.ts`    | Extracts and normalizes SVGs from the icon packages (plain SVG files, `@iconify-json/*` collections and the static `@meteocons/svg-static` build) into `public/icons/` plus a searchable `public/catalog.json` |
+| `src/catalog/`                | Catalog loading, search and glyph fetching                                                                                                                                                                     |
+| `src/glass/`                  | The Liquid Glass engine: shapes, layered background, composition into a standalone SVG                                                                                                                         |
+| `src/editor/`                 | Gallery, live preview, style controls and the export card, composed from Astryx components                                                                                                                     |
+| `src/export/`                 | SVG rasterization to PNG, ICO assembly, manifest generation and ZIP packaging                                                                                                                                  |
+| `vendor/icons8-liquid-glass/` | Vendored copy of the Icons8 Liquid Glass icons (MIT), pinned to the commit recorded in `COMMIT`                                                                                                                |
 
 ## Support
 

@@ -1,57 +1,68 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
-import { Icon } from '@astryxdesign/core/Icon'
-import { Text } from '@astryxdesign/core/Text'
-import { TextInput } from '@astryxdesign/core/TextInput'
-import { VStack } from '@astryxdesign/core/VStack'
-import { useState } from 'react'
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Icon } from '@astryxdesign/core/Icon';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
+import { useState } from 'react';
 
-import type { GlassStyle, Glyph } from '../glass/types'
+import type { GlassStyle, Glyph } from '../glass/types';
 
-import { buildAssetZip, downloadBlob } from '../export/exportZip'
+import { buildAssetZip, downloadBlob } from '../export/exportZip';
 
 interface ExportCardProps {
-  className?: string
-  glyph: Glyph | null
-  iconName: null | string
-  style: GlassStyle
+  className?: string;
+  glyph: Glyph | null;
+  iconName: null | string;
+  style: GlassStyle;
 }
 
-const COPIED_FEEDBACK_MILLISECONDS = 2000
+const COPIED_FEEDBACK_MILLISECONDS = 2000;
 
 export function ExportCard({ className, glyph, iconName, style }: ExportCardProps) {
-  const [appName, setAppName] = useState('My App')
-  const [error, setError] = useState<null | string>(null)
-  const [copied, setCopied] = useState(false)
+  const [appName, setAppName] = useState('My App');
+  const [error, setError] = useState<null | string>(null);
+  const [copied, setCopied] = useState(false);
 
   const copyShareLink = async () => {
-    await navigator.clipboard.writeText(window.location.href)
-    setCopied(true)
-    window.setTimeout(() =>{  setCopied(false); }, COPIED_FEEDBACK_MILLISECONDS)
-  }
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    window.setTimeout(() => {
+      setCopied(false);
+    }, COPIED_FEEDBACK_MILLISECONDS);
+  };
 
   const exportAssets = async () => {
-    if (!glyph) {return}
-    setError(null)
+    if (!glyph) {
+      return;
+    }
+    setError(null);
     try {
-      const shortName = appName.trim().split(/\s+/)[0] || 'App'
+      const shortName = appName.trim().split(/\s+/)[0] || 'App';
       const zip = await buildAssetZip(glyph, style, {
         backgroundColor: style.backgroundBottom,
         name: appName.trim() || 'My App',
         shortName,
         themeColor: style.backgroundBottom,
-      })
-      downloadBlob(zip, `${iconName ?? 'icon'}-pwa-assets.zip`)
+      });
+      downloadBlob(zip, `${iconName ?? 'icon'}-pwa-assets.zip`);
     } catch (error_) {
-      setError(error_ instanceof Error ? error_.message : 'export failed')
+      setError(error_ instanceof Error ? error_.message : 'export failed');
     }
-  }
+  };
 
   return (
-    <Card aria-label="Export" className={className}>
+    <Card
+      aria-label="Export"
+      className={className}
+    >
       <VStack gap={3}>
-        <TextInput label="App name" onChange={setAppName} value={appName} />
+        <TextInput
+          label="App name"
+          onChange={setAppName}
+          value={appName}
+        />
         <Button
           clickAction={exportAssets}
           isDisabled={!glyph}
@@ -65,17 +76,29 @@ export function ExportCard({ className, glyph, iconName, style }: ExportCardProp
           isDisabled={!glyph}
           label={copied ? 'Link copied' : 'Copy share link'}
         />
-        <Text color="secondary" type="supporting">
-          ZIP with PNG icons (192, 512, maskable, apple touch), favicons + .ico, the composed SVG, a manifest.webmanifest and a
-          head snippet.
+        <Text
+          color="secondary"
+          type="supporting"
+        >
+          ZIP with PNG icons (192, 512, maskable, apple touch), favicons + .ico, the composed SVG, a
+          manifest.webmanifest and a head snippet.
         </Text>
         {!glyph && (
-          <Text color="secondary" type="supporting">
+          <Text
+            color="secondary"
+            type="supporting"
+          >
             Pick an icon in the gallery to enable the export.
           </Text>
         )}
-        {error && <Banner description={error} status="error" title="The export failed" />}
+        {error && (
+          <Banner
+            description={error}
+            status="error"
+            title="The export failed"
+          />
+        )}
       </VStack>
     </Card>
-  )
+  );
 }

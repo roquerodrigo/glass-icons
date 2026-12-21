@@ -1,53 +1,53 @@
-import type { GlassStyle } from './types'
+import type { GlassStyle } from './types';
 
 export interface StylePreset {
-  backgroundBottom: string
-  backgroundTop: string
-  name: string
+  backgroundBottom: string;
+  backgroundTop: string;
+  name: string;
 }
 
 export const presets: StylePreset[] = [
   {
-backgroundBottom: '#2563eb',
-backgroundTop: '#67e8f9',
-name: 'Sky'
-},
+    backgroundBottom: '#2563eb',
+    backgroundTop: '#67e8f9',
+    name: 'Sky',
+  },
   {
-backgroundBottom: '#6d28d9',
-backgroundTop: '#c4b5fd',
-name: 'Violet'
-},
+    backgroundBottom: '#6d28d9',
+    backgroundTop: '#c4b5fd',
+    name: 'Violet',
+  },
   {
-backgroundBottom: '#ea580c',
-backgroundTop: '#fcd34d',
-name: 'Sunset'
-},
+    backgroundBottom: '#ea580c',
+    backgroundTop: '#fcd34d',
+    name: 'Sunset',
+  },
   {
-backgroundBottom: '#be123c',
-backgroundTop: '#fda4af',
-name: 'Rose'
-},
+    backgroundBottom: '#be123c',
+    backgroundTop: '#fda4af',
+    name: 'Rose',
+  },
   {
-backgroundBottom: '#047857',
-backgroundTop: '#6ee7b7',
-name: 'Mint'
-},
+    backgroundBottom: '#047857',
+    backgroundTop: '#6ee7b7',
+    name: 'Mint',
+  },
   {
-backgroundBottom: '#0e7490',
-backgroundTop: '#22d3ee',
-name: 'Ocean'
-},
+    backgroundBottom: '#0e7490',
+    backgroundTop: '#22d3ee',
+    name: 'Ocean',
+  },
   {
-backgroundBottom: '#9d174d',
-backgroundTop: '#f9a8d4',
-name: 'Flamingo'
-},
+    backgroundBottom: '#9d174d',
+    backgroundTop: '#f9a8d4',
+    name: 'Flamingo',
+  },
   {
-backgroundBottom: '#0f172a',
-backgroundTop: '#64748b',
-name: 'Graphite'
-},
-]
+    backgroundBottom: '#0f172a',
+    backgroundTop: '#64748b',
+    name: 'Graphite',
+  },
+];
 
 export const defaultStyle: GlassStyle = {
   backgroundBottom: presets[0].backgroundBottom,
@@ -64,4 +64,4 @@ export const defaultStyle: GlassStyle = {
   shadowBlur: 32,
   shadowOpacity: 0.5,
   shape: 'rounded',
-}
+};

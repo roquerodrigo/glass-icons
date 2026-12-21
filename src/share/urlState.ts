@@ -1,18 +1,18 @@
-import type { GlassStyle, IconShape } from '../glass/types'
+import type { GlassStyle, IconShape } from '../glass/types';
 
-import { defaultStyle } from '../glass/presets'
+import { defaultStyle } from '../glass/presets';
 
 export interface SharedIcon {
-  name: string
-  set: string
+  name: string;
+  set: string;
 }
 
 export interface SharedState {
-  icon: null | SharedIcon
-  style: GlassStyle
+  icon: null | SharedIcon;
+  style: GlassStyle;
 }
 
-const shapes: IconShape[] = new Set(['circle', 'rounded', 'square', 'squircle'])
+const shapes: IconShape[] = new Set(['circle', 'rounded', 'square', 'squircle']);
 
 export function buildShareQuery(icon: SharedIcon, style: GlassStyle): string {
   const params = new URLSearchParams([
@@ -26,29 +26,49 @@ export function buildShareQuery(icon: SharedIcon, style: GlassStyle): string {
     ['shadow', String(style.shadowOpacity)],
     ['blur', String(style.shadowBlur)],
     ['shape', style.shape],
-  ])
+  ]);
 
-  if (style.opticalAlignment) {params.set('optical', '1')}
-  if (!style.backgroundGradient) {params.set('gradient', '0')}
-  if (style.backgroundTopOpacity < 1) {params.set('bg1a', String(style.backgroundTopOpacity))}
-  if (style.backgroundBottomOpacity < 1) {params.set('bg2a', String(style.backgroundBottomOpacity))}
-  if (style.glyphOpacity < 1) {params.set('glypha', String(style.glyphOpacity))}
+  if (style.opticalAlignment) {
+    params.set('optical', '1');
+  }
+  if (!style.backgroundGradient) {
+    params.set('gradient', '0');
+  }
+  if (style.backgroundTopOpacity < 1) {
+    params.set('bg1a', String(style.backgroundTopOpacity));
+  }
+  if (style.backgroundBottomOpacity < 1) {
+    params.set('bg2a', String(style.backgroundBottomOpacity));
+  }
+  if (style.glyphOpacity < 1) {
+    params.set('glypha', String(style.glyphOpacity));
+  }
 
-  return params.toString()
+  return params.toString();
 }
 
 export function readSharedState(search: string): SharedState {
-  const params = new URLSearchParams(search)
-  const shapeParam = params.get('shape') as IconShape | null
+  const params = new URLSearchParams(search);
+  const shapeParam = params.get('shape') as IconShape | null;
 
   return {
     icon: parseIcon(params.get('icon')),
     style: {
       backgroundBottom: parseColor(params.get('bg2'), defaultStyle.backgroundBottom),
-      backgroundBottomOpacity: parseFraction(params.get('bg2a'), 0, 1, defaultStyle.backgroundBottomOpacity),
+      backgroundBottomOpacity: parseFraction(
+        params.get('bg2a'),
+        0,
+        1,
+        defaultStyle.backgroundBottomOpacity,
+      ),
       backgroundGradient: params.get('gradient') !== '0',
       backgroundTop: parseColor(params.get('bg1'), defaultStyle.backgroundTop),
-      backgroundTopOpacity: parseFraction(params.get('bg1a'), 0, 1, defaultStyle.backgroundTopOpacity),
+      backgroundTopOpacity: parseFraction(
+        params.get('bg1a'),
+        0,
+        1,
+        defaultStyle.backgroundTopOpacity,
+      ),
       glassIntensity: parseFraction(params.get('glass'), 0, 1, defaultStyle.glassIntensity),
       glassTint: parseColor(params.get('tint'), defaultStyle.glassTint),
       glyphColor: parseColor(params.get('color'), defaultStyle.glyphColor),
@@ -59,30 +79,39 @@ export function readSharedState(search: string): SharedState {
       shadowOpacity: parseFraction(params.get('shadow'), 0, 1, defaultStyle.shadowOpacity),
       shape: shapeParam && shapes.has(shapeParam) ? shapeParam : defaultStyle.shape,
     },
-  }
+  };
 }
 
 export function syncUrl(icon: SharedIcon, style: GlassStyle): void {
-  const query = buildShareQuery(icon, style)
-  window.history.replaceState(null, '', `${window.location.pathname}?${query}`)
+  const query = buildShareQuery(icon, style);
+  window.history.replaceState(null, '', `${window.location.pathname}?${query}`);
 }
 
 function parseColor(value: null | string, fallback: string): string {
-  return value && /^[0-9a-f]{6}$/i.test(value) ? `#${value.toLowerCase()}` : fallback
+  return value && /^[0-9a-f]{6}$/i.test(value) ? `#${value.toLowerCase()}` : fallback;
 }
 
-function parseFraction(value: null | string, minimum: number, maximum: number, fallback: number): number {
-  const parsed = Number(value)
-  if (value === null || Number.isNaN(parsed)) {return fallback}
+function parseFraction(
+  value: null | string,
+  minimum: number,
+  maximum: number,
+  fallback: number,
+): number {
+  const parsed = Number(value);
+  if (value === null || Number.isNaN(parsed)) {
+    return fallback;
+  }
 
-  return Math.min(maximum, Math.max(minimum, parsed))
+  return Math.min(maximum, Math.max(minimum, parsed));
 }
 
 function parseIcon(value: null | string): null | SharedIcon {
-  const match = value?.match(/^([\w-]+)\/([\w.-]+)$/)
+  const match = value?.match(/^([\w-]+)\/([\w.-]+)$/);
 
-  return match ? {
-name: match[2],
-set: match[1]
-} : null
+  return match
+    ? {
+        name: match[2],
+        set: match[1],
+      }
+    : null;
 }
