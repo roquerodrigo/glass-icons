@@ -13,15 +13,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@astryxdesign/core": "^0.7.22",
-    "@astryxdesign/theme-neutral": "^0.7.22",
+    "@astryxdesign/core": "^0.7.28",
+    "@astryxdesign/theme-neutral": "^0.7.28",
     "@stylexjs/stylex": "^0.19.2",
     "fflate": "^0.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "^0.7.22",
+    "@astryxdesign/cli": "^0.7.28",
     "@iconify-json/flat-color-icons": "^1.2.3",
     "@iconify-json/flat-ui": "^1.2.3",
     "@iconify-json/fluent-color": "^1.2.21",
@@ -34,17 +34,17 @@
     "@iconify-json/noto-v1": "^1.2.5",
     "@meteocons/svg-static": "^0.1.0",
     "@phosphor-icons/core": "^2.1.1",
-    "@tabler/icons": "^3.57.0",
+    "@tabler/icons": "^3.59.0",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "heroicons": "^2.2.0",
-    "lucide-static": "^1.90.0",
-    "oxlint": "^1.97.0",
-    "simple-icons": "^16.40.0",
-    "tsx": "^4.23.15",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.2"
+    "lucide-static": "^1.94.0",
+    "oxlint": "^1.98.0",
+    "simple-icons": "^16.41.0",
+    "tsx": "^4.23.16",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.4"
   }
 }
