@@ -14,15 +14,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@astryxdesign/core": "^0.7.28",
-    "@astryxdesign/theme-neutral": "^0.7.28",
+    "@astryxdesign/core": "^0.7.29",
+    "@astryxdesign/theme-neutral": "^0.7.29",
     "@stylexjs/stylex": "^0.19.2",
     "fflate": "^0.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "^0.7.28",
+    "@astryxdesign/cli": "^0.7.29",
     "@iconify-json/flat-color-icons": "^1.2.3",
     "@iconify-json/flat-ui": "^1.2.3",
     "@iconify-json/fluent-color": "^1.2.21",
@@ -36,7 +36,7 @@
     "@meteocons/svg-static": "^0.1.0",
     "@phosphor-icons/core": "^2.1.1",
     "@roquerodrigo/lint-config": "^1.2.0",
-    "@tabler/icons": "^3.59.0",
+    "@tabler/icons": "^3.60.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
